@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Admin Dashboard</h2>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Photo</th>
+      <th>Name</th>
+      <th>Age</th>
+      <th>Location</th>
+      <th>Status</th>
+      <th>Change Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in cases %}
+      <tr>
+        <td><img src="{{ c.photo.url }}" width="100"></td>
+        <td>{{ c.name }}</td>
+        <td>{{ c.age }}</td>
+        <td>{{ c.last_seen_location }}</td>
+        <td>{{ c.status }}</td>
+        <td>
+          <form method="post" action="{% url 'update_status' c.pk %}">
+            {% csrf_token %}
+            <select name="status" class="form-select form-select-sm mb-1">
+              <option value="Missing" {% if c.status == "Missing" %}selected{% endif %}>Missing</option>
+              <option value="Found" {% if c.status == "Found" %}selected{% endif %}>Found</option>
+            </select>
+            <button class="btn btn-sm btn-success" type="submit">Update</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

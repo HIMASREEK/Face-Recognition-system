@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    body {
+        background-color: #e3f2fd; /* soft sky blue background */
+    }
+    .card {
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    .card-title {
+        font-weight: 600;
+    }
+    .btn {
+        border-radius: 25px;
+    }
+</style>
+
+<div class="container py-5">
+    <!-- Hero Section -->
+    <div class="row text-center mb-5">
+        <div class="col">
+            <h1 class="display-4 text-primary">FaceTrace</h1>
+            <p class="lead text-muted">Leveraging technology to reunite missing individuals with their loved ones.</p>
+        </div>
+    </div>
+
+    <!-- Action Cards -->
+    <div class="row text-center">
+        <!-- Add Missing Person -->
+        <div class="col-md-4 mb-4">
+            <div class="card border-light">
+                <img src="{% static 'images/add_person.png' %}" class="card-img-top" alt="Add Missing Person">
+                <div class="card-body">
+                    <h5 class="card-title">Report a Missing Person</h5>
+                    <p class="card-text">Provide details and a recent photograph to register a missing person.</p>
+                    <a href="{% url 'add_person' %}" class="btn btn-primary">Add Person</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search by Face -->
+        <div class="col-md-4 mb-4">
+            <div class="card border-light">
+                <img src="{% static 'images/search_face.jpg' %}" class="card-img-top" alt="Search by Face">
+                <div class="card-body">
+                    <h5 class="card-title">Search by Face</h5>
+                    <p class="card-text">Upload a photo to search for matches in our database using facial recognition.</p>
+                    <a href="{% url 'search_by_face' %}" class="btn btn-success">Search Now</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detect in Crowd -->
+        <div class="col-md-4 mb-4">
+            <div class="card border-light">
+                <img src="{% static 'images/detect_crowd.png' %}" class="card-img-top" alt="Detect in Crowd">
+                <div class="card-body">
+                    <h5 class="card-title">Detect in Crowd</h5>
+                    <p class="card-text">Analyze crowd images to identify missing persons using advanced algorithms.</p>
+                    <a href="{% url 'find_missing_in_crowd' %}" class="btn btn-warning">Detect Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <div class="row text-center mt-5">
+        <div class="col">
+            <h2 class="h3">About FaceTrace</h2>
+            <p class="lead text-muted">Our mission is to assist in the swift identification and recovery of missing individuals through technology.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

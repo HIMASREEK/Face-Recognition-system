@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>🔍 Detect Missing Person in Crowd</h2>
+
+    <!-- Upload Form -->
+    <form method="POST" enctype="multipart/form-data" class="mb-4">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label fw-bold">📸 Crowd Image:</label>
+            <input type="file" name="crowd_image" required class="form-control">
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">🧑 Missing Person Image:</label>
+            <input type="file" name="missing_image" required class="form-control">
+        </div>
+        <button type="submit" class="btn btn-primary w-100">🔍 Search in Crowd</button>
+    </form>
+
+    <!-- Results Section -->
+    {% if match_found %}
+        <div class="alert alert-success text-center fw-bold">
+            ✅ Match Found in the Crowd!
+        </div>
+
+        <div class="row mt-4">
+            <!-- Annotated Crowd Image -->
+            <div class="col-md-7 mb-3">
+                <div class="card shadow-sm p-3">
+                    <h5 class="mb-2">🖼️ Crowd Image (with Encircled Match)</h5>
+                    <img src="{{ annotated_image_url }}" class="img-fluid img-thumbnail">
+                </div>
+            </div>
+
+            <!-- Matched Faces -->
+            <div class="col-md-5 mb-3">
+                <h5>👥 Matched Faces</h5>
+                {% for match in matches_info %}
+                <div class="card shadow-sm p-3 mb-3">
+                    <p class="fw-bold text-success mb-2">{{ match.name }}</p>
+
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <p class="small mb-1">Missing Person</p>
+                            <img src="{{ match.missing_face_url }}" class="img-thumbnail" style="max-width:130px">
+                        </div>
+                        <div class="col-6">
+                            <p class="small mb-1">Detected in Crowd</p>
+                            <img src="{{ match.detected_face_url }}" class="img-thumbnail" style="max-width:130px">
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    {% elif match_found == False and annotated_image_url %}
+        <div class="alert alert-danger text-center fw-bold mt-3">
+            ❌ No matches found in the crowd.
+        </div>
+        <div class="card shadow-sm p-3 mt-3">
+            <h5 class="mb-2">🖼️ Processed Crowd Image</h5>
+            <img src="{{ annotated_image_url }}" class="img-fluid img-thumbnail">
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

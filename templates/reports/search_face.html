@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>🔍 Search Missing Persons by Face</h2>
+
+    <!-- Upload Form -->
+    <form method="POST" enctype="multipart/form-data" class="mb-3">
+        {% csrf_token %}
+        <div class="input-group">
+            <input type="file" name="photo" required class="form-control">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+    </form>
+
+    <!-- Uploaded Image Preview -->
+    {% if uploaded_image_url %}
+    <div class="mb-3">
+        <h5>Uploaded Image:</h5>
+        <img src="{{ uploaded_image_url }}" width="250" class="img-thumbnail border">
+    </div>
+    {% endif %}
+
+    <!-- Faces detected info -->
+    {% if faces_found %}
+        <div class="alert alert-info">
+            ✅ {{ faces_found }} face(s) detected in the uploaded image.
+        </div>
+    {% endif %}
+
+    <!-- Annotated image + Matches -->
+    {% if annotated_image_url %}
+    <div class="row mt-3">
+        <!-- Left: Annotated (encircled) image -->
+        <div class="col-md-7">
+            <div class="card p-2 mb-3">
+                <h5>Annotated Image</h5>
+                <img src="{{ annotated_image_url }}" class="img-fluid img-thumbnail">
+            </div>
+        </div>
+
+        <!-- Right: Matches -->
+        <div class="col-md-5">
+            <h5>Matches</h5>
+            {% if results %}
+                {% for person, cropped_face_url in results %}
+                <div class="card p-2 mb-3">
+                    <div class="row align-items-center">
+                        <!-- Cropped face from uploaded image -->
+                        <div class="col-4 text-center">
+                            <p class="mb-1"><small>Cropped Face</small></p>
+                            <img src="{{ cropped_face_url }}" class="img-fluid img-thumbnail">
+                        </div>
+                        <!-- Database registered person info -->
+                        <div class="col-8">
+                            {% if person.photo %}
+                                <img src="{{ person.photo.url }}" class="img-fluid img-thumbnail mb-2 d-block" style="max-height:120px;">
+                            {% endif %}
+                            <p class="mb-0"><strong>{{ person.name }}</strong></p>
+                            <p class="mb-0">Age: {{ person.age }}</p>
+                            <p class="mb-0">{{ person.details }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-warning">No matches found.</div>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+        <!-- Fallback: show results cards if annotated image not available -->
+        {% if results %}
+        <div class="row mt-3">
+            {% for person, cropped_face_url in results %}
+            <div class="col-md-6 mb-3">
+                <div class="card p-2">
+                    <div class="row align-items-center">
+                        <div class="col-4 text-center">
+                            <img src="{{ cropped_face_url }}" class="img-fluid img-thumbnail">
+                        </div>
+                        <div class="col-8">
+                            {% if person.photo %}
+                                <img src="{{ person.photo.url }}" class="img-fluid img-thumbnail mb-2 d-block" style="max-height:120px;">
+                            {% endif %}
+                            <p class="mb-0"><strong>{{ person.name }}</strong></p>
+                            <p class="mb-0">Age: {{ person.age }}</p>
+                            <p class="mb-0">{{ person.details }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endif %}
+
+    <!-- Explicit "No matches" case -->
+    {% if not results and faces_found %}
+        <div class="alert alert-danger mt-3">
+            ⚠️ No matches found in the database.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
